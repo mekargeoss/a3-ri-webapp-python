@@ -6,7 +6,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from .a3_client import A3Client
-from .config import settings
+from .settings import settings
 from .middleware import add_middlewares
 from .security import (
     InvalidToken,
