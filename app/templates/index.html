@@ -26,8 +26,8 @@
   <p class="muted">You are not authenticated.</p>
   <div class="row">
     <div>
-      <label for="claims_locales">Claims Locale</label>
-      <input id="claims_locales" type="text" value="en" />
+      <label for="claim_locales">Claims Locale</label>
+      <input id="claim_locales" type="text" value="en" />
     </div>
     <div>
       <label for="ui_locales">UI Locale</label>
@@ -43,7 +43,7 @@
 
 {% block page_scripts %}
 <script>
-  const claimsInput = document.getElementById("claims_locales");
+  const claimsInput = document.getElementById("claim_locales");
   const uiInput = document.getElementById("ui_locales");
   const loginBtn = document.getElementById("login_btn");
 
@@ -52,7 +52,7 @@
       const claims = claimsInput.value || "en";
       const ui = uiInput.value || "en";
       const params = new URLSearchParams({
-        claims_locales: claims,
+        claim_locales: claims,
         ui_locales: ui
       });
       loginBtn.href = "/login?" + params.toString();

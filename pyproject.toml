@@ -12,9 +12,7 @@ lint.select = [
     "SIM",
 ]
 
-lint.ignore = [
-    "E501"
-]
+lint.ignore = []
 
 [tool.ruff.format]
 quote-style = "double"

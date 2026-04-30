@@ -1,5 +1,6 @@
 # 2026 Mekarge OSS and Maintainers
-# Licensed under the MIT License. See LICENSE file in the project root for full license information.
+# Licensed under the MIT License. See LICENSE file in the project root
+# for full license information.
 
 from typing import Any
 
@@ -37,9 +38,9 @@ class A3Client:
         if self._discovery is None:
             discovery: dict[str, Any] = dict()
             async with httpx.AsyncClient(timeout=10, verify=True) as client:
-                r = await client.get(self.issuer_url)
-                r.raise_for_status()
-                discovery = r.json()
+                response = await client.get(self.issuer_url)
+                response.raise_for_status()
+                discovery = response.json()
                 self._discovery = discovery
             return discovery
         return self._discovery
@@ -50,9 +51,9 @@ class A3Client:
             disc = await self.get_configuration()
             jwks_uri = disc["jwks_uri"]
             async with httpx.AsyncClient(timeout=10, verify=True) as client:
-                r = await client.get(jwks_uri)
-                r.raise_for_status()
-                jwks = r.json()
+                response = await client.get(jwks_uri)
+                response.raise_for_status()
+                jwks = response.json()
                 self._jwks = jwks
             return jwks
         return self._jwks
@@ -65,11 +66,11 @@ class A3Client:
         code_challenge: str,
         code_challenge_method: str,
         nonce: str,
-        claims_locales: str | None = None,
+        claim_locales: str | None = None,
         ui_locales: str | None = None,
     ) -> str:
-        disc = await self.get_configuration()
-        auth_endpoint = disc["authorization_endpoint"]
+        discovery = await self.get_configuration()
+        auth_endpoint = discovery["authorization_endpoint"]
         from urllib.parse import urlencode
 
         params = {
@@ -83,8 +84,8 @@ class A3Client:
             "code_challenge_method": code_challenge_method,
             "login_hint": "email",
         }
-        if claims_locales:
-            params["claim_locales"] = claims_locales
+        if claim_locales:
+            params["claim_locales"] = claim_locales
         if ui_locales:
             params["ui_locale"] = ui_locales
         return f"{auth_endpoint}?{urlencode(params)}"
@@ -92,8 +93,8 @@ class A3Client:
     async def request_access_token(
         self, code: str, redirect_uri: str, code_verifier: str, state: str
     ) -> dict[str, Any]:
-        disc = await self.get_configuration()
-        token_endpoint = disc["token_endpoint"]
+        discovery = await self.get_configuration()
+        token_endpoint = discovery["token_endpoint"]
         async with AsyncOAuth2Client(
             client_id=self.client_id,
             client_secret=self.client_secret,

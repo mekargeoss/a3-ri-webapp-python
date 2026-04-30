@@ -1,29 +1,28 @@
 # 2026 Mekarge OSS and Maintainers
-# Licensed under the MIT License. See LICENSE file in the project root for full license information.
+# Licensed under the MIT License. See LICENSE file in the project root
+# for full license information.
+
+from typing import Any
 
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 
-from .a3_client import A3Client
-from .settings import settings
-from .middleware import add_middlewares
-from .security import (
-    InvalidToken,
-    gen_nonce,
-    gen_pkce_challenge,
-    gen_state,
-    verify_token,
-)
+from app.a3_client import A3Client, A3Issuer
+from app.generators import gen_nonce, gen_pkce_challenge, gen_state
+from app.middleware import add_middlewares
+from app.security import InvalidToken, verify_token
+from app.settings import settings
 
 app = FastAPI(title="Demo Web Application using Mekarge A3")
 add_middlewares(app)
 templates = Jinja2Templates(directory="app/templates")
-a3 = A3Client(settings.issuer, settings.client_id, settings.client_secret)
+a3_issuer = A3Issuer(settings.issuer_path)
+a3_client = A3Client(a3_issuer, settings.client_id, settings.client_secret)
 
 
 @app.get("/", response_class=HTMLResponse)
-async def index(request: Request):
+async def index(request: Request) -> HTMLResponse:
     user = request.session.get("user")
     error = request.session.get("error")
     access_token = request.session.get("access_token")
@@ -39,9 +38,8 @@ async def index(request: Request):
 
 
 @app.get("/login")
-async def login(request: Request):
-
-    claims_locales = request.query_params.get("claims_locales")
+async def login(request: Request) -> RedirectResponse:
+    claim_locales = request.query_params.get("claim_locales")
     ui_locales = request.query_params.get("ui_locales")
 
     state = gen_state()
@@ -51,14 +49,14 @@ async def login(request: Request):
     request.session.update(
         {"state": state, "nonce": nonce, "verifier": verifier, "error": None}
     )
-    auth_url = await a3.build_authorize_url(
+    auth_url = await a3_client.build_authorize_url(
         redirect_uri=settings.redirect_uri,
         scope="openid profile email",
         state=state,
         code_challenge=challenge,
         code_challenge_method="S256",
         nonce=nonce,
-        claims_locales=claims_locales,
+        claim_locales=claim_locales,
         ui_locales=ui_locales,
     )
     return RedirectResponse(auth_url)
@@ -70,7 +68,7 @@ async def callback(
     code: str | None = None,
     state: str | None = None,
     error: str | None = None,
-):
+) -> RedirectResponse:
     if error is not None:
         request.session["error"] = f"Received error from Mekarege A3 ({error})"
         return RedirectResponse("/")
@@ -79,7 +77,7 @@ async def callback(
         request.session["error"] = "State and/or PKCE test has failed!"
         return RedirectResponse("/")
 
-    tokens = await a3.request_access_token(
+    tokens = await a3_client.request_access_token(
         code=code,
         redirect_uri=settings.redirect_uri,
         code_verifier=request.session["verifier"],
@@ -115,11 +113,13 @@ async def callback(
     return RedirectResponse("/me")
 
 
-async def verify_token_async(token: str, nonce: str | None, expected_aud: str):
-    jwks = await a3.get_jwks()
+async def verify_token_async(
+    token: str, nonce: str | None, expected_aud: str
+) -> dict[str, Any]:
+    jwks = await a3_client.get_jwks()
     claims = verify_token(
         token=token,
-        issuer=settings.issuer,
+        issuer=a3_issuer,
         nonce=nonce,
         jwks=jwks,
         expected_aud=expected_aud,
@@ -128,7 +128,7 @@ async def verify_token_async(token: str, nonce: str | None, expected_aud: str):
 
 
 @app.get("/me", response_class=HTMLResponse)
-async def me(request: Request):
+async def me(request: Request) -> HTMLResponse:
     user = request.session.get("user")
     return templates.TemplateResponse(
         "profile.html", {"request": request, "user": user}
@@ -136,6 +136,6 @@ async def me(request: Request):
 
 
 @app.get("/logout")
-async def logout(request: Request):
+async def logout(request: Request) -> RedirectResponse:
     request.session.clear()
     return RedirectResponse("/")

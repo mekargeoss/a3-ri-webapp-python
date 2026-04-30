@@ -1,8 +1,8 @@
 # Mekarge Python Web Application RI
 
-Python Web Application reference implementation using Mekarge A3 as Identity Provider. The application validates **Access Tokens** and **Id Tokens** that are signed with `RS256` algorithm using discovery via `.well-known/openid-configuration`.
+This is a reference implementation of a Python web application using Mekarge A3 as an Identity Provider. The application validates **Access Tokens** and **Id Tokens** that are signed with `RS256` algorithm using discovery via OpenID Connect discovery (`.well-known/openid-configuration`).
 
-The main idea behind reference implementation is to use widely adopted libraries instead of private libraries, thereby demonstrating the ease of adoption of Mekarge A3. Major dependencies are:
+The main idea behind reference implementations are to use widely adopted libraries instead of private libraries, thereby demonstrating the ease of adoption of Mekarge A3. Major dependencies are:
 
 | Dependency                    | Library       |
 | ----------------------------- | ------------- |
@@ -44,7 +44,7 @@ pip install -r requirements.txt
 ### Mekarge A3 Configuration
 
 Ensure that the `Client` created in Mekarge A3 has:
-* `Client Authentication Type` set as `Post (Http Body)`
+* `Client Authentication Type` set to `Post (Http Body)`
 * `PKCE` feature enabled
 * `OpenID` feature enabled
 
