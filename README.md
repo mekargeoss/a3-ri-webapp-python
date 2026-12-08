@@ -11,6 +11,12 @@ The main idea behind reference implementations are to use widely adopted librari
 | Http Client (for discovery)   | `httpx`       |
 | JOSE Tooling                  | `python-jose` |
 
+## Intended Use
+
+This project is provided as a reference implementation for educational and demonstration purposes. It is not intended to be a production-ready implementation.
+
+This project is licensed independently of Mekarge A3 under the MIT License. See the LICENSE file for details.
+
 ## Requirements
 
 * Python 3.x
